@@ -1,5 +1,8 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
+import { LangContext } from './langContext';
 import { academicI18n } from './academicI18n';
+import { appointmentsI18n } from './appointments/i18n';
+import { feesI18n } from './fees/i18n';
 
 export const T = {
   ru: {
@@ -469,8 +472,6 @@ export const T = {
   },
 };
 
-const LangContext = createContext(null);
-
 function readStoredLang() {
   try {
     return localStorage.getItem("du-lang") || "ru";
@@ -495,7 +496,7 @@ export function LangProvider({ children }) {
     () => ({
       lang,
       setLang,
-      t: (key) => academicI18n[lang][key] ?? T[lang][key],
+      t: (key) => feesI18n[lang][key] ?? appointmentsI18n[lang][key] ?? academicI18n[lang][key] ?? T[lang][key],
     }),
     [lang]
   );

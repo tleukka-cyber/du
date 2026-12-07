@@ -297,3 +297,193 @@ body {
     animation-duration: 0s !important;
   }
 }
+
+/* «Принимающая сторона»: Figma table rows — header 44px, body 84px */
+.du-ap-table thead th { height: 44px; }
+.du-ap-table tbody td { height: 84px; }
+/* Office hours: Figma rows 44px header / 64px periods */
+.du-ap-hours thead th { height: 44px; }
+.du-ap-hours tbody td { height: 64px; }
+/* Figma: plain centred time, no picker icon */
+.du-ap-hours input { text-align: center; }
+.du-ap-hours input::-webkit-calendar-picker-indicator { display: none; }
+
+/* Native date/time pickers: keep the browser picker but hide its own icon under the Lucide one */
+.du-ap-native-picker input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ===== «Расписание» (Figma 92:4712 + components «Cell» 81:16713, «Cell/Week» 81:16188, «Confirmation container» 81:16167) ===== */
+/* status colours: Figma light fills (*-0) and borders; translucent fills in the dark theme */
+[data-status="pending"]   { --st-bg: var(--mantine-color-orange-0); --st-bd: #fab005; --st-sw: #fab005; }
+[data-status="confirmed"] { --st-bg: var(--mantine-color-teal-0);   --st-bd: #12b886; --st-sw: #0ca678; }
+[data-status="done"]      { --st-bg: var(--mantine-color-blue-0);   --st-bd: #006fff; --st-sw: #006fff; }
+[data-status="cancelled"] { --st-bg: var(--mantine-color-red-0);    --st-bd: #fa5252; --st-sw: #f03e3e; }
+[data-status="off"]       { --st-sw: #868e96; }
+[data-mantine-color-scheme="dark"] [data-status="pending"]   { --st-bg: rgba(250, 176, 5, 0.15); }
+[data-mantine-color-scheme="dark"] [data-status="confirmed"] { --st-bg: rgba(18, 184, 134, 0.15); }
+[data-mantine-color-scheme="dark"] [data-status="done"]      { --st-bg: rgba(0, 111, 255, 0.18); }
+[data-mantine-color-scheme="dark"] [data-status="cancelled"] { --st-bg: rgba(250, 82, 82, 0.15); }
+
+.du-ap-stat {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.du-ap-swatch { width: 12px; height: 12px; border-radius: 2px; background: var(--st-sw); flex: none; }
+
+.du-ap-schedule { display: flex; gap: 16px; align-items: flex-start; }
+.du-ap-schedule-main { flex: 1; min-width: 0; overflow-x: auto; }
+.du-ap-schedule-side { width: 295px; flex: none; position: sticky; top: 16px; }
+.du-ap-details {
+  padding: 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  background: var(--mantine-color-body);
+}
+@media (max-width: 1100px) {
+  .du-ap-schedule { flex-direction: column; }
+  .du-ap-schedule-main, .du-ap-schedule-side { width: 100%; }
+  .du-ap-schedule-side { position: static; }
+}
+
+/* week grid */
+.du-ap-week {
+  display: grid;
+  min-width: 680px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.du-ap-week-corner,
+.du-ap-week-head {
+  height: 52px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.du-ap-week-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 12px;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+.du-ap-week-head[data-today] { background: var(--mantine-color-brand-light); }
+.du-ap-week-head[data-today] p:last-child { color: var(--mantine-color-brand-6); }
+.du-ap-week-gutter { position: relative; }
+.du-ap-hour { position: absolute; right: 8px; transform: translateY(-50%); line-height: 14px; }
+.du-ap-hour:first-child { transform: none; }
+.du-ap-week-day { position: relative; border-left: 1px solid var(--mantine-color-default-border); }
+.du-ap-closed {
+  background-color: var(--mantine-color-gray-1);
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(134, 142, 150, 0.12) 6px 7px);
+}
+[data-mantine-color-scheme="dark"] .du-ap-closed { background-color: var(--mantine-color-dark-6); }
+.du-ap-week-day .du-ap-free {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-color: var(--mantine-color-body);
+  /* line every hour + lighter line every half hour — as Figma «Slot» Ends=Hour / Ends=Half */
+  background-image:
+    repeating-linear-gradient(to bottom, var(--mantine-color-default-border) 0 1px, transparent 1px var(--hour)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) / 2), var(--mantine-color-gray-1) calc(var(--hour) / 2) calc(var(--hour) / 2 + 1px), transparent calc(var(--hour) / 2 + 1px) var(--hour));
+}
+.du-ap-week-day .du-ap-free[data-not-open] { background-color: var(--mantine-color-gray-0); }
+[data-mantine-color-scheme="dark"] .du-ap-week-day .du-ap-free[data-not-open] { background-color: var(--mantine-color-dark-7); }
+
+/* Figma «Cell»: 3px status border, light fill, time in status colour, name SemiBold */
+.du-ap-event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 2;
+  padding: 4px 8px;
+  border-left: 3px solid var(--st-bd);
+  border-radius: 4px;
+  background: var(--st-bg);
+  overflow: hidden;
+}
+.du-ap-event-time { color: var(--st-bd); }
+.du-ap-event:hover, .du-ap-mevent:hover { filter: brightness(0.97); }
+.du-ap-event[data-selected], .du-ap-mevent[data-selected] { outline: 2px solid var(--mantine-color-brand-6); outline-offset: 1px; }
+.du-ap-event:focus-visible, .du-ap-mevent:focus-visible { outline: 2px solid var(--mantine-color-brand-6); outline-offset: 1px; }
+
+/* Figma «Cell/Week» Disabled: unavailability */
+.du-ap-offcell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-left: 2px solid #868e96;
+  border-radius: 2px;
+  background: var(--mantine-color-gray-light);
+  overflow: hidden;
+}
+.du-ap-week-day .du-ap-offcell { position: absolute; left: 4px; right: 4px; z-index: 1; }
+
+.du-ap-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--mantine-color-red-6); z-index: 3; }
+.du-ap-now::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-red-6);
+}
+
+/* month grid */
+.du-ap-month {
+  display: grid;
+  min-width: 760px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.du-ap-month-head { padding: 8px 12px; border-bottom: 1px solid var(--mantine-color-default-border); }
+.du-ap-month-head + .du-ap-month-head { border-left: 1px solid var(--mantine-color-default-border); }
+.du-ap-month-day {
+  min-height: 150px;
+  padding: 6px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  border-left: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+.du-ap-month-day:nth-child(5n + 1) { border-left: 0; }
+.du-ap-month-day:nth-child(-n + 10) { border-top: 0; }
+.du-ap-month-day[data-outside] { background: var(--mantine-color-gray-0); }
+.du-ap-month-day[data-outside] .du-ap-month-date { color: var(--mantine-color-dimmed); }
+[data-mantine-color-scheme="dark"] .du-ap-month-day[data-outside] { background: var(--mantine-color-dark-7); }
+.du-ap-month-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.du-ap-month-date:hover { background: var(--mantine-color-gray-light); }
+.du-ap-month-day[data-today] .du-ap-month-date { background: var(--mantine-color-brand-6); color: #fff; }
+.du-ap-mevent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--st-bd);
+  border-radius: 2px;
+  background: var(--st-bg);
+  text-align: left;
+}
+
+/* «Стоимость обучения»: the whole row opens the record card */
+.du-ef-table tbody tr[tabindex] { cursor: pointer; }
+.du-ef-table tbody tr[tabindex]:focus-visible { outline: 2px solid var(--mantine-color-brand-6); outline-offset: -2px; }

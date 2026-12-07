@@ -1,4 +1,4 @@
-import { Group, ActionIcon, Menu, UnstyledButton, Avatar, Text, Box } from "@mantine/core";
+import { Group, ActionIcon, Menu, UnstyledButton, Text, Box } from "@mantine/core";
 import { Moon, Sun, Bell, ChevronDown } from "lucide-react";
 import { useMantineColorScheme, useComputedColorScheme } from "@mantine/core";
 import { useI18n } from "../i18n";
@@ -86,19 +86,14 @@ export default function TopBar({ onLogout }) {
               h={36}
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}
             >
-              <Group gap="8px" wrap="nowrap" style={{ minWidth: 0 }}>
-                <Avatar radius={64} color="brand" variant="light" size={36} style={{ fontWeight: 600, fontSize: 13, flex: "none" }}>
-                  AD
-                </Avatar>
-                <Box className="du-user-text" style={{ minWidth: 0 }}>
-                  <Text size="sm" truncate>
-                    231900@astanait.edu.kz
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {t("employee")}
-                  </Text>
-                </Box>
-              </Group>
+              <Box className="du-user-text" style={{ minWidth: 0 }}>
+                <Text size="sm" truncate>
+                  231900@astanait.edu.kz
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("employee")}
+                </Text>
+              </Box>
               <ChevronDown size={16} style={{ flex: "none" }} />
             </UnstyledButton>
           </Menu.Target>

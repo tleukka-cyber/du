@@ -16,9 +16,10 @@ function MetaLine({ label, value }) {
 
 /**
  * Breadcrumbs (last item = current page) + headbar with eyebrow, title, optional actions and details:
- * `meta` — one wrapping row of label/value pairs, `metaColumns` — label/value pairs in two columns.
+ * `meta` — one wrapping row of label/value pairs, `metaColumns` — label/value pairs in two columns,
+ * `children` — extra content under the title (e.g. a search field).
  */
-export default function PageHeader({ crumbs, eyebrow, title, meta, metaColumns, actions }) {
+export default function PageHeader({ crumbs, eyebrow, title, meta, metaColumns, actions, children }) {
   return (
     <>
       {crumbs?.length > 0 && (
@@ -67,6 +68,7 @@ export default function PageHeader({ crumbs, eyebrow, title, meta, metaColumns, 
             ))}
           </SimpleGrid>
         )}
+        {children}
       </Box>
     </>
   );

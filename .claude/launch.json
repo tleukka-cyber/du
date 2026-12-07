@@ -3,8 +3,11 @@
   "configurations": [
     {
       "name": "du-web",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5177", "--strictPort"],
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-lc",
+        "export PATH=\"$HOME/.local/node/bin:$PATH\"; cd \"$HOME/Downloads/du-web ә\" && npm run dev -- --port 5177 --strictPort"
+      ],
       "port": 5177
     }
   ]
